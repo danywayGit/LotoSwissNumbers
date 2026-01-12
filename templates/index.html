@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swiss Lotto Analysis Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .number-ball {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .number-ball:hover {
+            transform: scale(1.1);
+        }
+        
+        .number-ball.hot {
+            background: linear-gradient(135deg, #ff6b6b, #ff4444);
+        }
+        
+        .number-ball.cold {
+            background: linear-gradient(135deg, #4ecdc4, #44a7cc);
+        }
+        
+        .number-ball.neutral {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .combinations-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .combination-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .combination-numbers {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .combo-ball {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .lucky-ball {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: #4caf50;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .strategy-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: #667eea;
+            color: white;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .pairs-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .pair-item {
+            background: #f0f4f8;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .frequency-tag {
+            font-size: 0.8em;
+            color: #999;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎱 Swiss Lotto Analysis Dashboard</h1>
+            <p class="subtitle">Statistical Analysis & Intelligent Number Generation</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>📊 Statistics Overview</h2>
+                <div id="stats-overview" class="loading">Loading statistics...</div>
+            </div>
+
+            <div class="card">
+                <h2>🔥 Hot Numbers</h2>
+                <div id="hot-numbers" class="number-grid loading">Loading...</div>
+            </div>
+
+            <div class="card">
+                <h2>❄️ Cold Numbers</h2>
+                <div id="cold-numbers" class="number-grid loading">Loading...</div>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Most Common Pairs</h2>
+                <div id="common-pairs" class="pairs-list loading">Loading...</div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Distribution Patterns</h2>
+                <div id="distributions" class="loading">Loading...</div>
+            </div>
+
+            <div class="card">
+                <h2>🎲 Recent Draws</h2>
+                <div id="recent-draws" class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <div class="combinations-container">
+            <h2 style="color: #667eea; margin-bottom: 20px;">🎰 Generated Combinations</h2>
+            
+            <div class="controls">
+                <button onclick="generateCombinations(5)">Generate 5 Combinations</button>
+                <button onclick="generateCombinations(10)">Generate 10 Combinations</button>
+                <button onclick="loadData()">Refresh Data</button>
+            </div>
+
+            <div id="combinations" class="loading">Click "Generate Combinations" to start</div>
+        </div>
+    </div>
+
+    <script>
+        // API base URL
+        const API_BASE = 'http://127.0.0.1:5000/api';
+
+        // Load all data on page load
+        window.addEventListener('DOMContentLoaded', loadData);
+
+        async function loadData() {
+            await Promise.all([
+                loadStatistics(),
+                loadPatterns(),
+                loadRecentDraws()
+            ]);
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/statistics`);
+                const data = await response.json();
+
+                // Overview
+                document.getElementById('stats-overview').innerHTML = `
+                    <div class="stat-row">
+                        <span class="stat-label">Total Draws:</span>
+                        <span class="stat-value">${data.total_draws}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Date Range:</span>
+                        <span class="stat-value">${data.date_range.start} to ${data.date_range.end}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Sum Mean:</span>
+                        <span class="stat-value">${data.sum_statistics.mean.toFixed(2)}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Sum Std Dev:</span>
+                        <span class="stat-value">${data.sum_statistics.std.toFixed(2)}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Sum Range:</span>
+                        <span class="stat-value">${data.sum_statistics.min} - ${data.sum_statistics.max}</span>
+                    </div>
+                `;
+
+                // Hot numbers
+                const hotHtml = data.hot_numbers.slice(0, 14).map(n => 
+                    `<div class="number-ball hot" title="Hot number">${n}</div>`
+                ).join('');
+                document.getElementById('hot-numbers').innerHTML = hotHtml;
+
+                // Cold numbers
+                const coldHtml = data.cold_numbers.slice(0, 14).map(n => 
+                    `<div class="number-ball cold" title="Cold number">${n}</div>`
+                ).join('');
+                document.getElementById('cold-numbers').innerHTML = coldHtml;
+
+                // Distributions
+                const oddEven = data.distributions.odd_even;
+                const highLow = data.distributions.high_low;
+                
+                let distHtml = '<h3 style="color: #667eea; margin-top: 0;">Odd/Even Distribution</h3>';
+                for (const [ratio, pct] of Object.entries(oddEven).slice(0, 5)) {
+                    distHtml += `
+                        <div class="stat-row">
+                            <span class="stat-label">${ratio}</span>
+                            <span class="stat-value">${pct.toFixed(1)}%</span>
+                        </div>
+                    `;
+                }
+                
+                distHtml += '<h3 style="color: #667eea; margin-top: 15px;">High/Low Distribution</h3>';
+                for (const [ratio, pct] of Object.entries(highLow).slice(0, 5)) {
+                    distHtml += `
+                        <div class="stat-row">
+                            <span class="stat-label">${ratio}</span>
+                            <span class="stat-value">${pct.toFixed(1)}%</span>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('distributions').innerHTML = distHtml;
+
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        async function loadPatterns() {
+            try {
+                const response = await fetch(`${API_BASE}/patterns`);
+                const data = await response.json();
+
+                // Common pairs
+                const pairsHtml = Object.entries(data.common_pairs)
+                    .slice(0, 12)
+                    .map(([pair, info]) => `
+                        <div class="pair-item">
+                            ${pair}
+                            <span class="frequency-tag">${info.frequency}x</span>
+                        </div>
+                    `).join('');
+                
+                document.getElementById('common-pairs').innerHTML = pairsHtml;
+
+            } catch (error) {
+                console.error('Error loading patterns:', error);
+            }
+        }
+
+        async function loadRecentDraws() {
+            try {
+                const response = await fetch(`${API_BASE}/recent-draws?count=10`);
+                const data = await response.json();
+
+                const drawsHtml = data.map(draw => `
+                    <div class="stat-row">
+                        <span class="stat-label">${draw.date}</span>
+                        <span class="stat-value">${draw.numbers.join(', ')} + ${draw.lucky_number}</span>
+                    </div>
+                `).join('');
+
+                document.getElementById('recent-draws').innerHTML = drawsHtml;
+
+            } catch (error) {
+                console.error('Error loading recent draws:', error);
+            }
+        }
+
+        async function generateCombinations(count = 5) {
+            document.getElementById('combinations').innerHTML = '<div class="loading">Generating combinations...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ count: count })
+                });
+                
+                const combinations = await response.json();
+
+                const html = combinations.map((combo, index) => `
+                    <div class="combination-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="color: #667eea; margin: 0;">Combination ${index + 1}</h3>
+                            <span class="confidence-badge">${combo.confidence.toFixed(1)}% Confidence</span>
+                        </div>
+                        
+                        <span class="strategy-tag">${combo.strategy}</span>
+                        
+                        <div class="combination-numbers">
+                            ${combo.numbers.map(n => `<div class="combo-ball">${n}</div>`).join('')}
+                            <div class="combo-ball lucky-ball" title="Lucky Number">⭐${combo.lucky_number}</div>
+                        </div>
+                        
+                        <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                            <strong>Sum:</strong> ${combo.sum} | 
+                            <strong>Odd/Even:</strong> ${combo.distribution.odd}:${combo.distribution.even} | 
+                            <strong>High/Low:</strong> ${combo.distribution.high}:${combo.distribution.low}
+                        </div>
+                        
+                        ${!combo.is_valid ? `
+                            <div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px; color: #856404;">
+                                <strong>⚠️ Validation Issues:</strong> ${combo.issues.join(', ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+                document.getElementById('combinations').innerHTML = html;
+
+            } catch (error) {
+                console.error('Error generating combinations:', error);
+                document.getElementById('combinations').innerHTML = 
+                    '<div style="color: red; text-align: center;">Error generating combinations</div>';
+            }
+        }
+    </script>
+</body>
+</html>
