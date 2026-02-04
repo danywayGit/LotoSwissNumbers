@@ -91,7 +91,7 @@ def test_generator_with_validation():
     import os
     
     draws = []
-    csv_path = "data/sample_draws.csv"
+    csv_path = "data/historical_draws.csv"
     
     if os.path.exists(csv_path):
         with open(csv_path, 'r', encoding='utf-8') as f:

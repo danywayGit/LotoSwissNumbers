@@ -430,7 +430,7 @@ class AdvancedPatternAnalyzer:
 
 def main():
     """Run advanced pattern analysis"""
-    csv_path = 'data/sample_draws.csv'
+    csv_path = 'data/historical_draws.csv'
     
     print("\n╔════════════════════════════════════════════════════════════════╗")
     print("║  ADVANCED PATTERN ANALYSIS FOR SWISS LOTTO                    ║")

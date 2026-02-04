@@ -2,13 +2,14 @@
 Test new pattern-validated number generation
 """
 
+import sys
 from src.generator import CombinationGenerator
 from src.pattern_validator import PatternValidator
 import csv
 
 # Load data
 draws = []
-with open('data/sample_draws.csv', 'r', encoding='utf-8') as f:
+with open('data/historical_draws.csv', 'r', encoding='utf-8') as f:
     reader = csv.DictReader(f)
     for row in reader:
         draws.append({
@@ -25,8 +26,9 @@ print(f'  Using {len(draws)} historical draws (2013-2026)')
 print('='*80 + '\n')
 
 # Generate combinations
+count = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 gen = CombinationGenerator(draws)
-combos = gen.generate_multiple_combinations(count=10)
+combos = gen.generate_multiple_combinations(count=count)
 
 all_valid = True
 

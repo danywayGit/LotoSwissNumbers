@@ -44,7 +44,7 @@ def initialize_data():
     global DRAWS_DATA
     
     # Check if we have a database or CSV
-    csv_path = "data/sample_draws.csv"
+    csv_path = "data/historical_draws.csv"
     
     if os.path.exists(csv_path):
         print(f"Loading data from {csv_path}")

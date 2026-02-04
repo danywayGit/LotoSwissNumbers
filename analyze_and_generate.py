@@ -5,7 +5,7 @@ from datetime import datetime
 from src.generator import CombinationGenerator
 from src.statistics import LottoStatistics
 
-def load_real_draws(filepath='data/sample_draws.csv'):
+def load_real_draws(filepath='data/historical_draws.csv'):
     """Load draws from CSV."""
     draws = []
     with open(filepath, 'r', encoding='utf-8') as f:
